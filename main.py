@@ -38,6 +38,12 @@ STOP = 0.02
 TOP = 4
 WEIGHT_BPS = 2400                 # 24% of equity each: 4 x 24% stays under cash after fees
 SEATBELT = 0.12
+# The final window is 3 whole UTC days (72 hourly bars from the first close). An entry in its last
+# hours pays the ~0.3% round trip on nearly all equity for a few hours in the market before the
+# replay flattens everything, so the gate does not open after LAST_ENTRY_HOUR.
+WINDOW_HOURS = 72
+LAST_ENTRY_HOUR = 66
+HOUR_MS = 3_600_000
 LAP_SYMBOLS = ("WETH", "SOL")
 LAPS = 4
 BUY_SLIPPAGE_BPS = 300
@@ -101,9 +107,11 @@ def on_batch(state, batch):
     lapping = st["laps"] < LAPS or st["lap"] is not None
     if lapping:
         laps(state, orders)
+    hour = (state.t - int(state.hello["first_close_ms"])) // HOUR_MS + 1   # hours since the window opened
+    late = LAST_ENTRY_HOUR <= hour <= WINDOW_HOURS   # (a longer dev window trades on after it)
     if not st["in"]:
         st["lo"] = idx if st["lo"] is None else min(st["lo"], idx)
-        if not lapping and idx > st["lo"] * (1 + ENTER):
+        if not lapping and not late and idx > st["lo"] * (1 + ENTER):
             st["in"] = True
             st["hi"] = idx
             leaders = sorted(syms, key=lambda s: (-rel[s], s))[:TOP]

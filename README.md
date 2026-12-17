@@ -8,8 +8,9 @@
 watches an equal-weight index of the seven assets. When the index climbs 1% off its low, the gate
 opens and the bot buys the four assets with the best return so far, 24% of equity each; when the
 index falls 2% from its high, it sells everything and waits for the next climb. A 12% equity
-seatbelt sends it to cash for good, well inside the 25% drawdown bar, and four chained 1-USDC laps at
-the start meet the 8-trade minimum whatever the gate does. Against buy-and-hold on bootstrapped paths
+seatbelt sends it to cash for good, well inside the 25% drawdown bar, the gate stays shut in the
+last 6 of the 72 hours (an entry there mostly buys fees), and four chained 1-USDC laps at the start
+meet the 8-trade minimum whatever the gate does. Against buy-and-hold on bootstrapped paths
 it won about 6 in 10 falling markets and 4 in 10 rising ones; on the dev week (all seven assets down)
 it made +137 USDC with a 2% drawdown while buy-and-hold lost 869 USDC.
 
